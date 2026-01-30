@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard | Sports Buddy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <nav class="top-nav">
+  <a href="dashboard.html" class="logo">Sports Buddy</a>
+
+  <div style="display:flex; gap:12px; align-items:center;">
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+
+    <div class="profile-menu" id="profileMenu">
+  <div class="avatar" id="avatar">S</div>
+
+  <div class="dropdown" id="profileDropdown">
+    <a href="profile.html">My Profile</a>
+    <button id="logoutBtn">Logout</button>
+  </div>
+</div>
+
+  </div>
+</nav>
+
+<header class="dash-header">
+  <h1>Find Your Sports Buddy</h1>
+  <p>Discover nearby sports events and join instantly</p>
+</header>
+
+<section class="dash-controls">
+<input
+  type="text"
+  placeholder="Search sports"
+  autocomplete="off"
+  autocorrect="off"
+  autocapitalize="off"
+  spellcheck="false"
+/>
+
+  <button id="loadBtn">Load Sports</button>
+</section>
+
+<section id="sportsGrid" class="sports-grid"></section>
+
+<footer>© 2026 Sports Buddy</footer>
+
+<script type="module">
+  import { auth } from "js/firebase.js";
+import { logout } from "js/auth.js";
+import { onAuthStateChanged } from
+  "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+document.getElementById("logoutBtn").onclick = logout;
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  // Set avatar letter
+  document.getElementById("avatar").textContent =
+    user.email.charAt(0).toUpperCase();
+});
+
+
+
+
+
+  // existing dashboard logic (load sports, join sport, etc.)
+
+
+
+  const loadBtn = document.getElementById("loadBtn");
+  const sportsGrid = document.getElementById("sportsGrid");
+  const searchInput = document.getElementById("searchInput");
+
+  let allSports = [];
+
+  loadBtn.addEventListener("click", async () => {
+    allSports = await loadSports();
+    renderSports(allSports);
+  });
+
+  searchInput.addEventListener("input", () => {
+    const value = searchInput.value.toLowerCase();
+    const filtered = allSports.filter(s =>
+      s.name.toLowerCase().includes(value) ||
+      s.city.toLowerCase().includes(value)
+    );
+    renderSports(filtered);
+  });
+
+  function getSportIcon(sport) {
+    sport = sport.toLowerCase();
+    if (sport.includes("cricket")) return { icon: "🏏", color: "#2e7d32" };
+    if (sport.includes("football")) return { icon: "⚽", color: "#1565c0" };
+    if (sport.includes("basketball")) return { icon: "🏀", color: "#ef6c00" };
+    if (sport.includes("tennis")) return { icon: "🎾", color: "#7b1fa2" };
+    return { icon: "🏃", color: "#455a64" };
+  }
+
+  function renderSports(sports) {
+    sportsGrid.innerHTML = "";
+
+    sports.forEach(s => {
+      const { icon, color } = getSportIcon(s.name);
+
+      const card = document.createElement("div");
+      card.className = "sport-card";
+
+      const joinBtn = document.createElement("button");
+      joinBtn.className = "join-btn";
+      joinBtn.textContent = "Join";
+      joinBtn.onclick = () => joinSport(s);
+
+      
+
+      card.innerHTML = `
+        <div class="sport-icon" style="background:${color}">
+          ${icon}
+        </div>
+        <h3>${s.name}</h3>
+        <p><strong>City:</strong> ${s.city}</p>
+        <p><strong>Area:</strong> ${s.area}</p>
+      `;
+
+      card.appendChild(joinBtn);
+      sportsGrid.appendChild(card);
+    });
+  }
+</script>
+
+</body>
+</html>
+
+

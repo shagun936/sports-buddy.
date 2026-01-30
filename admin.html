@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Panel | Sports Buddy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  
+
+
+
+<header class="dash-header">
+  <h1>Admin – Manage Sports</h1>
+</header>
+
+<section class="dash-controls">
+  <input id="name" placeholder="Sport Name" />
+  <input id="city" placeholder="City" />
+  <input id="area" placeholder="Area" />
+  <button id="addBtn">Add Sport</button>
+</section>
+
+<section id="sportsGrid" class="sports-grid"></section>
+
+<footer>© 2026 Sports Buddy</footer>
+
+<script type="module">
+  import { auth } from "js/firebase.js";
+import { logout } from "js/auth.js";
+import { onAuthStateChanged } from
+  "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+document.getElementById("logoutBtn").onclick = logout;
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  // Set avatar letter
+  document.getElementById("avatar").textContent =
+    user.email.charAt(0).toUpperCase();
+});
+
+
+// ===== PROFILE DROPDOWN (SINGLE CLICK FIX) =====
+const avatar = document.getElementById("avatar");
+const dropdown = document.getElementById("profileDropdown");
+
+// Toggle dropdown on avatar click
+avatar.addEventListener("click", (e) => {
+  e.stopPropagation(); // 🔥 prevents immediate close
+  dropdown.style.display =
+    dropdown.style.display === "block" ? "none" : "block";
+});
+
+// Prevent clicks inside dropdown from closing it
+dropdown.addEventListener("click", (e) => {
+  e.stopPropagation();
+});
+
+// Close dropdown when clicking outside
+document.addEventListener("click", () => {
+  dropdown.style.display = "none";
+});
+
+  // existing dashboard logic (load sports, join sport, etc.)
+
+
+
+  import {
+    loadAllSports,
+    addSport,
+    updateSport,
+    deleteSport
+  } from "..js/admin.js";
+
+  const nameEl = document.getElementById("name");
+  const cityEl = document.getElementById("city");
+  const areaEl = document.getElementById("area");
+  const addBtn = document.getElementById("addBtn");
+  const grid = document.getElementById("sportsGrid");
+
+  addBtn.onclick = async () => {
+    await addSport(nameEl.value.trim(), cityEl.value.trim(), areaEl.value.trim());
+    clearForm();
+    render();
+  };
+
+  function clearForm() {
+    nameEl.value = cityEl.value = areaEl.value = "";
+  }
+
+  async function render() {
+    grid.innerHTML = "";
+    const sports = await loadAllSports();
+
+    sports.forEach(s => {
+      const card = document.createElement("div");
+      card.className = "sport-card";
+      card.innerHTML = `
+        <h3>${s.name}</h3>
+        <p><strong>City:</strong> ${s.city}</p>
+        <p><strong>Area:</strong> ${s.area}</p>
+        <div style="display:flex; gap:10px; margin-top:12px;">
+          <button class="join-btn">Edit</button>
+          <button class="join-btn" style="background:#c62828;">Delete</button>
+        </div>
+      `;
+
+      const [editBtn, delBtn] = card.querySelectorAll("button");
+
+      editBtn.onclick = async () => {
+        const n = prompt("Sport name", s.name);
+        const c = prompt("City", s.city);
+        const a = prompt("Area", s.area);
+        if (n && c && a) {
+          await updateSport(s.id, n, c, a);
+          render();
+        }
+      };
+
+      
+
+      delBtn.onclick = async () => {
+        await deleteSport(s.id);
+        render();
+      };
+
+      grid.appendChild(card);
+    });
+  }
+
+  render();
+</script>
+
+</body>
+</html>
+
+
