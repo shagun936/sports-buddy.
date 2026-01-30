@@ -1,6 +1,7 @@
 /* =====================
    GLOBAL RESET
 ===================== */
+
 * {
   margin: 0;
   padding: 0;
@@ -694,6 +695,7 @@ body.dark .logout-btn {
 .logout-btn:hover {
   background: #c62828;
 }
+
 
 
 
